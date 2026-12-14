@@ -461,61 +461,122 @@ export default function App() {
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="brand">
+        <a className="brand" href="#top" aria-label="Upin Pad">
           <span className="brand-mark" aria-hidden="true">
             U
           </span>
           <span className="brand-name">Upin Pad</span>
-          <span className="brand-sub">Ammora Launchpad</span>
-        </div>
-        <span className="badge">
-          <span className="dot" aria-hidden="true" />
+        </a>
+        <nav className="nav" aria-label="Navigasi utama">
+          <a className="nav-link active" href="#launch">
+            Launch
+          </a>
+          <a className="nav-link" href="#trade">
+            Trade
+          </a>
+        </nav>
+        <span className="badge testnet">
+          <span className="dot amber" aria-hidden="true" />
           GIWA Sepolia Testnet
         </span>
         <div className="topbar-spacer" />
         {!hasWallet ? (
           <span className="wallet-note">MetaMask tidak terdeteksi</span>
         ) : !account ? (
-          <button className="primary small" onClick={connect} disabled={!!busy}>
-            Connect MetaMask
+          <button className="connect-btn" onClick={connect} disabled={!!busy}>
+            Connect wallet
           </button>
         ) : (
           <div className="wallet-chip">
-            <div className="wallet-meta">
-              <span className="wallet-address">{short(account)}</span>
-              <span className="wallet-balance">
-                {balance === null ? "Memuat saldo…" : `${formatEther(balance)} test ETH`}
-              </span>
-            </div>
-            {wrongNetwork ? (
-              <button className="primary small" onClick={() => run("switch", switchToGiwa)} disabled={!!busy}>
+            <span className="wallet-balance">
+              {balance === null ? "Memuat saldo…" : `${formatEther(balance)} test ETH`}
+            </span>
+            <span className="wallet-address">
+              <span className={`dot ${wrongNetwork ? "rose" : "lime"}`} aria-hidden="true" />
+              {short(account)}
+            </span>
+            {wrongNetwork && (
+              <button className="connect-btn small" onClick={() => run("switch", switchToGiwa)} disabled={!!busy}>
                 Pindah ke GIWA Sepolia
               </button>
-            ) : (
-              <span className="badge">
-                <span className="dot ok" aria-hidden="true" />
-                Chain 91342
-              </span>
             )}
           </div>
         )}
       </header>
 
-      <div className="page">
-        <div className="page-head">
-          <h1>Launch token di GIWA Sepolia</h1>
-          <p className="lede">
-            Launchpad testnet untuk <strong>Ammora Season 2 Builder Mission</strong>, dibangun dengan{" "}
-            <strong>Ammora SDK 0.4.2</strong>. Register Config, launch token, lalu trade di bonding curve.
-            Semua transaksi ditandatangani wallet kamu sendiri.
-          </p>
-        </div>
+      <div className="page" id="top">
+        <section className="hero">
+          <div className="hero-copy">
+            <p className="eyebrow">Ammora Season 2 · Builder Mission</p>
+            <h1>
+              Launch token.
+              <br />
+              Trade di <span className="accent">bonding curve</span>.
+            </h1>
+            <p className="lede">
+              Launchpad testnet di GIWA Sepolia, dibangun dengan Ammora SDK 0.4.2. Register Config, launch
+              token, lalu buy/sell di curve — semua transaksi ditandatangani wallet kamu sendiri.
+            </p>
+            <div className="stats-strip">
+              <div className="stat">
+                <span className="stat-value">91342</span>
+                <span className="stat-label">Chain · GIWA Sepolia</span>
+              </div>
+              <div className="stat">
+                <span className="stat-value">0.4.2</span>
+                <span className="stat-label">Ammora SDK</span>
+              </div>
+              <div className="stat">
+                <span className="stat-value">0 ETH</span>
+                <span className="stat-label">Creation fee</span>
+              </div>
+              <div className="stat">
+                <span className="stat-value">0.000001</span>
+                <span className="stat-label">Graduation · WETH</span>
+              </div>
+            </div>
+          </div>
+          <div className="curve-card" aria-hidden="true">
+            <div className="curve-card-head">
+              <span>Bonding curve</span>
+              <span className="curve-card-note">harga naik seiring supply dibeli</span>
+            </div>
+            <svg className="curve-svg" viewBox="0 0 320 180" role="img" aria-label="Ilustrasi bentuk bonding curve">
+              <defs>
+                <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#a3e635" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#a3e635" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+              {[36, 72, 108, 144].map((y) => (
+                <line key={y} x1="8" x2="312" y1={y} y2={y} className="curve-grid" />
+              ))}
+              <path
+                d="M8,164 C80,160 140,148 190,122 C240,96 282,58 312,18 L312,172 L8,172 Z"
+                fill="url(#curveFill)"
+              />
+              <path
+                d="M8,164 C80,160 140,148 190,122 C240,96 282,58 312,18"
+                fill="none"
+                stroke="#a3e635"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <circle cx="190" cy="122" r="4" fill="#0a0a0b" stroke="#a3e635" strokeWidth="2" />
+              <circle cx="312" cy="18" r="4" fill="#a3e635" />
+            </svg>
+            <div className="curve-axis">
+              <span>supply terjual</span>
+              <span>graduation</span>
+            </div>
+          </div>
+        </section>
 
         <div className="banner warning">
           <span className="banner-tag">Testnet</span>
           <span>
-            <strong>Testnet saja</strong> — token di sini tidak bernilai. Jangan pakai wallet utama, dan
-            jangan pernah memasukkan seed phrase atau private key ke situs mana pun.
+            <strong>Testnet saja</strong> — token di sini tidak bernilai. Jangan pakai wallet utama, dan jangan
+            pernah memasukkan seed phrase atau private key ke situs mana pun.
           </span>
         </div>
 
@@ -565,279 +626,375 @@ export default function App() {
         {busy && (
           <div className="banner">
             <span className="spinner" aria-hidden="true" />
-            <span>
-              {busy} — cek pop-up MetaMask atau tunggu konfirmasi chain.
-            </span>
+            <span>{busy} — cek pop-up MetaMask atau tunggu konfirmasi chain.</span>
           </div>
         )}
 
-        <main className="grid">
-          <section className="card">
-            <div className="card-head">
-              <span className="step">1</span>
-              <h2>Launch Config</h2>
-            </div>
-            <p>
-              Config adalah kebijakan launch on-chain (supply, curve, fee, graduation). Upin Pad memakai
-              ekonomi contoh resmi Ammora (test profile: creation fee 0, threshold graduation 0.000001 WETH)
-              dengan semua recipient = wallet kamu.
-            </p>
-            <div className="data">
-              <div className="data-row">
-                <span className="data-key">Config Registry</span>
-                <span className="data-value">{short(launchContracts.configRegistry)}</span>
+        <main className="layout">
+          <div className="column-main" id="launch">
+            <section className="card">
+              <div className="card-head">
+                <span className="step">1</span>
+                <div>
+                  <h2>Launch Config</h2>
+                  <p className="card-sub">Kebijakan launch on-chain: supply, curve, fee, graduation.</p>
+                </div>
               </div>
-              <div className="data-row">
-                <span className="data-key">Launch Factory</span>
-                <span className="data-value">{short(launchContracts.factory)}</span>
+              <p className="card-text">
+                Upin Pad memakai ekonomi contoh resmi Ammora (test profile: creation fee 0, threshold
+                graduation 0.000001 WETH) dengan semua recipient = wallet kamu.
+              </p>
+              <div className="data">
+                <div className="data-row">
+                  <span className="data-key">Config Registry</span>
+                  <span className="data-value">{short(launchContracts.configRegistry)}</span>
+                </div>
+                <div className="data-row">
+                  <span className="data-key">Launch Factory</span>
+                  <span className="data-value">{short(launchContracts.factory)}</span>
+                </div>
+                <div className="data-row">
+                  <span className="data-key">Quote token</span>
+                  <span className="data-value">WETH {short(WETH)}</span>
+                </div>
               </div>
-              <div className="data-row">
-                <span className="data-key">Quote token</span>
-                <span className="data-value">WETH {short(WETH)}</span>
-              </div>
-            </div>
-            <div className="actions">
-              <button className="primary" onClick={registerConfig} disabled={!account || wrongNetwork || !!busy}>
+              <button
+                className="primary full"
+                onClick={registerConfig}
+                disabled={!account || wrongNetwork || !!busy}
+              >
                 Register Config saya
               </button>
-            </div>
-            <div className="row">
-              <input
-                placeholder="Config ID (mis. 12)"
-                value={configIdInput}
-                onChange={(e) => setConfigIdInput(e.target.value)}
-                inputMode="numeric"
-                aria-label="Config ID"
-              />
-              <button onClick={loadConfigFromInput} disabled={!!busy}>
-                Muat Config
-              </button>
-            </div>
-            {config && (
-              <div className="data">
-                <div className="data-row">
-                  <span className="data-key">Config</span>
-                  <span className="data-value">
-                    #{config.configId.toString()} ·{" "}
-                    {config.enabled ? <span className="ok">enabled</span> : <span className="bad">disabled</span>}
-                  </span>
-                </div>
-                <div className="data-row">
-                  <span className="data-key">Owner</span>
-                  <span className="data-value">{short(config.identity.owner)}</span>
-                </div>
-                <div className="data-row">
-                  <span className="data-key">Supply</span>
-                  <span className="data-value">
-                    {formatUnits(config.config.totalSupply, config.config.tokenDecimals)} token (
-                    {config.config.tokenDecimals} decimals)
-                  </span>
-                </div>
-                <div className="data-row">
-                  <span className="data-key">Creation fee</span>
-                  <span className="data-value">{formatEther(config.config.poolCreationFee)} ETH</span>
-                </div>
-                <div className="data-row">
-                  <span className="data-key">Graduation threshold</span>
-                  <span className="data-value">{formatEther(config.config.migrationQuoteThreshold)} WETH</span>
-                </div>
+              <div className="divider">
+                <span>atau muat yang sudah ada</span>
               </div>
-            )}
-          </section>
-
-          <section className="card">
-            <div className="card-head">
-              <span className="step">2</span>
-              <h2>Launch Token</h2>
-            </div>
-            <p>Token dibuat lewat Launch Factory memakai Config ID dari langkah 1.</p>
-            <label className="field">
-              <span className="field-label">Nama token</span>
-              <input value={tokenName} onChange={(e) => setTokenName(e.target.value)} maxLength={64} />
-            </label>
-            <label className="field">
-              <span className="field-label">Simbol</span>
-              <input value={tokenSymbol} onChange={(e) => setTokenSymbol(e.target.value)} maxLength={12} />
-            </label>
-            <label className="field">
-              <span className="field-label">Metadata URI</span>
-              <input value={metadataURI} onChange={(e) => setMetadataURI(e.target.value)} className="mono" />
-            </label>
-            <div className="actions">
-              <button className="primary" onClick={createToken} disabled={!account || wrongNetwork || !!busy}>
-                Launch token
-              </button>
-            </div>
-            {created && (
-              <div className="data">
-                <div className="data-row">
-                  <span className="data-key">Token</span>
-                  <span className="data-value">
-                    <a href={`${EXPLORER_URL}/address/${created.token}`} target="_blank" rel="noreferrer">
-                      {short(created.token)}
-                    </a>
-                  </span>
-                </div>
-                <div className="data-row">
-                  <span className="data-key">Curve</span>
-                  <span className="data-value">
-                    <a href={`${EXPLORER_URL}/address/${created.curve}`} target="_blank" rel="noreferrer">
-                      {short(created.curve)}
-                    </a>
-                  </span>
-                </div>
+              <div className="row">
+                <input
+                  placeholder="Config ID (mis. 12)"
+                  value={configIdInput}
+                  onChange={(e) => setConfigIdInput(e.target.value)}
+                  inputMode="numeric"
+                  aria-label="Config ID"
+                />
+                <button onClick={loadConfigFromInput} disabled={!!busy}>
+                  Muat Config
+                </button>
               </div>
-            )}
-          </section>
-
-          <section className="card wide">
-            <div className="card-head">
-              <span className="step">3</span>
-              <h2>Trade di Bonding Curve</h2>
-              {curveState && <span className="card-head-note">{statusLabel(curveState.status)}</span>}
-            </div>
-            <div className="row">
-              <input
-                placeholder="Alamat curve 0x…"
-                value={curveInput}
-                onChange={(e) => setCurveInput(e.target.value)}
-                className="mono"
-                aria-label="Alamat curve"
-              />
-              <button onClick={loadCurveFromInput} disabled={!!busy}>
-                Muat curve
-              </button>
-            </div>
-            {curveState && (
-              <div className="data">
-                <div className="data-row">
-                  <span className="data-key">Token</span>
-                  <span className="data-value">
-                    {baseSymbol} · config #{curveState.configId.toString()}
-                  </span>
-                </div>
-                <div className="data-row">
-                  <span className="data-key">Reserve</span>
-                  <span className="data-value">
-                    {formatUnits(curveState.baseReserve, baseDecimals)} {baseSymbol} /{" "}
-                    {formatEther(curveState.quoteReserve)} WETH
-                  </span>
-                </div>
-                <div className="data-row">
-                  <span className="data-key">Fee saat ini</span>
-                  <span className="data-value">{curveState.currentFeeBps} bps</span>
-                </div>
-                {account && (
+              {config && (
+                <div className="data">
                   <div className="data-row">
-                    <span className="data-key">Saldo kamu</span>
+                    <span className="data-key">Config</span>
                     <span className="data-value">
-                      {wethBalance === null ? "…" : formatEther(wethBalance)} WETH ·{" "}
-                      {baseBalance === null ? "…" : formatUnits(baseBalance, baseDecimals)} {baseSymbol}
+                      #{config.configId.toString()} ·{" "}
+                      {config.enabled ? <span className="ok">enabled</span> : <span className="bad">disabled</span>}
                     </span>
                   </div>
+                  <div className="data-row">
+                    <span className="data-key">Owner</span>
+                    <span className="data-value">{short(config.identity.owner)}</span>
+                  </div>
+                  <div className="data-row">
+                    <span className="data-key">Supply</span>
+                    <span className="data-value">
+                      {formatUnits(config.config.totalSupply, config.config.tokenDecimals)} token (
+                      {config.config.tokenDecimals} decimals)
+                    </span>
+                  </div>
+                  <div className="data-row">
+                    <span className="data-key">Creation fee</span>
+                    <span className="data-value">{formatEther(config.config.poolCreationFee)} ETH</span>
+                  </div>
+                  <div className="data-row">
+                    <span className="data-key">Graduation threshold</span>
+                    <span className="data-value">{formatEther(config.config.migrationQuoteThreshold)} WETH</span>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <section className="card">
+              <div className="card-head">
+                <span className="step">2</span>
+                <div>
+                  <h2>Create token</h2>
+                  <p className="card-sub">Dibuat lewat Launch Factory memakai Config ID dari langkah 1.</p>
+                </div>
+              </div>
+
+              <div className="token-preview">
+                <span className="token-tile" aria-hidden="true">
+                  {(tokenSymbol.trim().slice(0, 2) || "UP").toUpperCase()}
+                </span>
+                <div className="token-preview-meta">
+                  <div className="token-preview-name">
+                    <span className="token-name-text">{tokenName.trim() || "Nama token"}</span>
+                    <span className="token-preview-symbol">${(tokenSymbol.trim() || "SYMBOL").toUpperCase()}</span>
+                  </div>
+                  <div className="token-preview-uri">{metadataURI.trim() || "metadata URI"}</div>
+                </div>
+                <span className="pill preview">Preview</span>
+              </div>
+
+              <div className="field-grid">
+                <label className="field">
+                  <span className="field-label">Nama token</span>
+                  <input value={tokenName} onChange={(e) => setTokenName(e.target.value)} maxLength={64} />
+                </label>
+                <label className="field">
+                  <span className="field-label">Simbol</span>
+                  <input
+                    value={tokenSymbol}
+                    onChange={(e) => setTokenSymbol(e.target.value)}
+                    maxLength={12}
+                    className="uppercase"
+                  />
+                </label>
+              </div>
+              <label className="field">
+                <span className="field-label">Metadata URI</span>
+                <input value={metadataURI} onChange={(e) => setMetadataURI(e.target.value)} className="mono" />
+              </label>
+              <button className="primary full" onClick={createToken} disabled={!account || wrongNetwork || !!busy}>
+                Launch token
+              </button>
+              {created && (
+                <div className="data">
+                  <div className="data-row">
+                    <span className="data-key">Token</span>
+                    <span className="data-value">
+                      <a href={`${EXPLORER_URL}/address/${created.token}`} target="_blank" rel="noreferrer">
+                        {short(created.token)}
+                      </a>
+                    </span>
+                  </div>
+                  <div className="data-row">
+                    <span className="data-key">Curve</span>
+                    <span className="data-value">
+                      <a href={`${EXPLORER_URL}/address/${created.curve}`} target="_blank" rel="noreferrer">
+                        {short(created.curve)}
+                      </a>
+                    </span>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <section className="card">
+              <div className="card-head">
+                <div>
+                  <h2>Transaksi</h2>
+                  <p className="card-sub">Aktivitas sesi ini, dengan link ke explorer.</p>
+                </div>
+                <span className="card-head-note">{txs.length} tx</span>
+              </div>
+              {txs.length === 0 ? (
+                <p className="empty">Belum ada transaksi sesi ini.</p>
+              ) : (
+                <div className="tx-list">
+                  {txs.map((t) => (
+                    <div className="tx-row" key={t.hash}>
+                      <span className={`pill ${t.status}`}>
+                        <span className="dot" aria-hidden="true" />
+                        {t.status === "pending" ? "Pending" : t.status === "confirmed" ? "Confirmed" : "Failed"}
+                      </span>
+                      <span className="tx-label">{t.label}</span>
+                      <a className="tx-hash" href={`${EXPLORER_URL}/tx/${t.hash}`} target="_blank" rel="noreferrer">
+                        {short(t.hash)}
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+
+          <aside className="column-trade" id="trade">
+            <section className="card trade-card">
+              <div className="card-head">
+                <span className="step">3</span>
+                <div>
+                  <h2>Trade</h2>
+                  <p className="card-sub">Buy/sell di bonding curve.</p>
+                </div>
+                {curveState && (
+                  <span className={`pill ${curveState.status === 1 ? "confirmed" : "pending"}`}>
+                    <span className="dot" aria-hidden="true" />
+                    {statusLabel(curveState.status)}
+                  </span>
                 )}
               </div>
-            )}
-            <div className="row">
+
+              <div className="row">
+                <input
+                  placeholder="Alamat curve 0x…"
+                  value={curveInput}
+                  onChange={(e) => setCurveInput(e.target.value)}
+                  className="mono"
+                  aria-label="Alamat curve"
+                />
+                <button onClick={loadCurveFromInput} disabled={!!busy}>
+                  Muat
+                </button>
+              </div>
+
+              {curveState ? (
+                <>
+                  <div className="trade-token">
+                    <span className="token-tile small" aria-hidden="true">
+                      {baseSymbol.slice(0, 2).toUpperCase()}
+                    </span>
+                    <div className="token-preview-meta">
+                      <div className="token-preview-name">
+                        <span className="token-name-text">{baseSymbol}</span>
+                        <span className="token-preview-symbol">config #{curveState.configId.toString()}</span>
+                      </div>
+                      <div className="token-preview-uri">curve {short(curveInput.trim())}</div>
+                    </div>
+                  </div>
+                  <div className="trade-stats">
+                    <div className="trade-stat">
+                      <span className="stat-label">Reserve token</span>
+                      <span className="trade-stat-value">
+                        {formatUnits(curveState.baseReserve, baseDecimals)} {baseSymbol}
+                      </span>
+                    </div>
+                    <div className="trade-stat">
+                      <span className="stat-label">Reserve quote</span>
+                      <span className="trade-stat-value">{formatEther(curveState.quoteReserve)} WETH</span>
+                    </div>
+                    <div className="trade-stat">
+                      <span className="stat-label">Fee saat ini</span>
+                      <span className="trade-stat-value">{curveState.currentFeeBps} bps</span>
+                    </div>
+                    <div className="trade-stat">
+                      <span className="stat-label">Saldo kamu</span>
+                      <span className="trade-stat-value">
+                        {account
+                          ? `${wethBalance === null ? "…" : formatEther(wethBalance)} WETH · ${
+                              baseBalance === null ? "…" : formatUnits(baseBalance, baseDecimals)
+                            } ${baseSymbol}`
+                          : "—"}
+                      </span>
+                    </div>
+                  </div>
+                  {config && config.config.migrationQuoteThreshold > 0n && (
+                    <div className="graduation">
+                      <div className="graduation-head">
+                        <span>Progress graduation</span>
+                        <span className="mono">
+                          {formatEther(curveState.quoteReserve)} /{" "}
+                          {formatEther(config.config.migrationQuoteThreshold)} WETH
+                        </span>
+                      </div>
+                      <div className="progress" role="progressbar" aria-label="Progress graduation">
+                        <span
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              Number((curveState.quoteReserve * 100n) / config.config.migrationQuoteThreshold),
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p className="empty">
+                  Muat alamat curve untuk melihat reserve, fee, dan saldo. Curve terisi otomatis setelah launch
+                  token.
+                </p>
+              )}
+
               <div className="segmented" role="group" aria-label="Arah trade">
                 <button
-                  className={direction === "buy" ? "active" : ""}
+                  className={direction === "buy" ? "active buy" : ""}
                   onClick={() => setDirection("buy")}
                   aria-pressed={direction === "buy"}
                 >
-                  Buy · WETH ke token
+                  Buy
                 </button>
                 <button
-                  className={direction === "sell" ? "active" : ""}
+                  className={direction === "sell" ? "active sell" : ""}
                   onClick={() => setDirection("sell")}
                   aria-pressed={direction === "sell"}
                 >
-                  Sell · token ke WETH
+                  Sell
                 </button>
               </div>
-            </div>
-            <label className="field">
-              <span className="field-label">Jumlah {direction === "buy" ? "WETH" : baseSymbol}</span>
-              <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" />
-            </label>
-            <p className="hint">
-              Config test ini threshold graduation-nya cuma 0.000001 WETH — buy test yang aman: 0.0000005 WETH.
-              Buy memakai WETH: wrap dulu kalau saldo WETH kurang. Approval selalu exact amount, tidak pernah
-              unlimited.
-            </p>
-            <div className="actions">
-              <button onClick={getQuote} disabled={!!busy}>
-                Quote
-              </button>
-              {direction === "buy" && (
-                <button onClick={wrapEth} disabled={!account || wrongNetwork || !!busy}>
-                  Wrap {amount || "0"} ETH ke WETH
-                </button>
-              )}
-              <button className="primary" onClick={executeTrade} disabled={!account || wrongNetwork || !!busy}>
-                {direction === "buy" ? "Buy" : "Sell"} (approve exact + swap)
-              </button>
-            </div>
-            {quote && (
-              <div className="data">
-                <div className="data-row">
-                  <span className="data-key">Quote</span>
-                  <span className="data-value">
-                    {formatUnits(quote.amountIn, direction === "buy" ? 18 : baseDecimals)}{" "}
-                    {direction === "buy" ? "WETH" : baseSymbol} →{" "}
-                    {formatUnits(quote.amountOut, direction === "buy" ? baseDecimals : 18)}{" "}
-                    {direction === "buy" ? baseSymbol : "WETH"}
-                  </span>
-                </div>
-                <div className="data-row">
-                  <span className="data-key">Fill</span>
-                  <span className="data-value">
-                    {quote.fillKind} · fee {formatUnits(quote.fee, direction === "buy" ? 18 : baseDecimals)} ·
-                    block {quote.asOfBlock.toString()}
-                  </span>
-                </div>
-              </div>
-            )}
-          </section>
 
-          <section className="card wide">
-            <div className="card-head">
-              <h2>Transaksi</h2>
-              <span className="card-head-note">Sesi ini</span>
-            </div>
-            {txs.length === 0 ? (
-              <p className="hint">Belum ada transaksi sesi ini.</p>
-            ) : (
-              <div className="tx-list">
-                {txs.map((t) => (
-                  <div className="tx-row" key={t.hash}>
-                    <span className={`pill ${t.status}`}>
-                      <span className="dot" aria-hidden="true" />
-                      {t.status === "pending" ? "Pending" : t.status === "confirmed" ? "Confirmed" : "Failed"}
-                    </span>
-                    <span className="tx-label">{t.label}</span>
-                    <a
-                      className="tx-hash"
-                      href={`${EXPLORER_URL}/tx/${t.hash}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {short(t.hash)}
-                    </a>
+              <label className="amount-box">
+                <span className="field-label">Jumlah</span>
+                <span className="amount-row">
+                  <input
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    inputMode="decimal"
+                    aria-label={`Jumlah ${direction === "buy" ? "WETH" : baseSymbol}`}
+                  />
+                  <span className="amount-suffix">{direction === "buy" ? "WETH" : baseSymbol}</span>
+                </span>
+                <span className="amount-route">
+                  {direction === "buy" ? `WETH → ${baseSymbol}` : `${baseSymbol} → WETH`}
+                </span>
+              </label>
+
+              <p className="hint">
+                Threshold graduation Config test ini cuma 0.000001 WETH — buy test yang aman: 0.0000005 WETH.
+                Buy memakai WETH: wrap dulu kalau saldo WETH kurang. Approval selalu exact amount, tidak pernah
+                unlimited.
+              </p>
+
+              {quote && (
+                <div className="quote-box">
+                  <div className="quote-main">
+                    {formatUnits(quote.amountIn, direction === "buy" ? 18 : baseDecimals)}{" "}
+                    {direction === "buy" ? "WETH" : baseSymbol}
+                    <span className="quote-arrow">→</span>
+                    <strong>
+                      {formatUnits(quote.amountOut, direction === "buy" ? baseDecimals : 18)}{" "}
+                      {direction === "buy" ? baseSymbol : "WETH"}
+                    </strong>
                   </div>
-                ))}
+                  <div className="quote-meta">
+                    Fill {quote.fillKind} · fee{" "}
+                    {formatUnits(quote.fee, direction === "buy" ? 18 : baseDecimals)} · block{" "}
+                    {quote.asOfBlock.toString()}
+                  </div>
+                </div>
+              )}
+
+              <div className="trade-actions">
+                <button onClick={getQuote} disabled={!!busy}>
+                  Quote
+                </button>
+                {direction === "buy" && (
+                  <button onClick={wrapEth} disabled={!account || wrongNetwork || !!busy}>
+                    Wrap {amount || "0"} ETH → WETH
+                  </button>
+                )}
               </div>
-            )}
-          </section>
+              <button
+                className={`cta ${direction}`}
+                onClick={executeTrade}
+                disabled={!account || wrongNetwork || !!busy}
+              >
+                {direction === "buy" ? "Buy" : "Sell"} · approve exact + swap
+              </button>
+            </section>
+          </aside>
         </main>
       </div>
 
       <footer className="footer">
-        Dibangun untuk Ammora Season 2 Builder Mission dengan @ammora-protocol/sdk@0.4.2 ·{" "}
-        <a href="https://docs.ammora.org/guides/launchpad" target="_blank" rel="noreferrer">
-          panduan resmi
-        </a>{" "}
-        · testnet, tanpa nilai ekonomi.
+        <span>Upin Pad — Ammora Season 2 Builder Mission</span>
+        <span>
+          @ammora-protocol/sdk@0.4.2 ·{" "}
+          <a href="https://docs.ammora.org/guides/launchpad" target="_blank" rel="noreferrer">
+            panduan resmi
+          </a>{" "}
+          · testnet, tanpa nilai ekonomi
+        </span>
       </footer>
     </div>
   );
