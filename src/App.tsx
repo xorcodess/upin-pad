@@ -10,7 +10,7 @@ import {
   parseAmmoraV4LaunchCreatedReceipt,
   parseAmmoraV4SwapReceipt,
   verifyAmmoraV4CoreAtBlock,
-  type AmmoraV4ConfigSnapshot,
+  type AmmoraV4ConfigSnapshot
   type AmmoraV4ExactInputQuote,
   type AmmoraV4LaunchCurveState,
 } from "@ammora-protocol/sdk";
@@ -74,7 +74,7 @@ export default function App() {
 
   const [tokenName, setTokenName] = useState("Upin Test Token");
   const [tokenSymbol, setTokenSymbol] = useState("UPIN");
-  const [metadataURI, setMetadataURI] = useState(() => `${window.location.origin}/metadata.json`);
+  const [metadataURI, setMetadataURI] = useState(() => `${window.location.origin}${import.meta.env.BASE_URL}metadata.json`);
   const [created, setCreated] = useState<{ token: Address; curve: Address } | null>(null);
 
   const [curveInput, setCurveInput] = useState(() => localStorage.getItem("upinpad.curve") ?? "");
