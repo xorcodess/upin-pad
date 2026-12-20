@@ -135,7 +135,7 @@ export default function App() {
   };
 
   const switchToGiwa = async () => {
-    if (!window.ethereum) throw new Error("MetaMask tidak ditemukan. Install ekstensi MetaMask dulu.");
+    if (!window.ethereum) throw new Error("MetaMask not found. Install the MetaMask extension first.");
     try {
       await window.ethereum.request({
         method: "wallet_switchEthereumChain",
@@ -161,21 +161,21 @@ export default function App() {
   };
 
   const connect = () =>
-    run("connect", async () => {
-      if (!window.ethereum) throw new Error("MetaMask tidak ditemukan. Install ekstensi MetaMask dulu.");
+    run("Connecting", async () => {
+      if (!window.ethereum) throw new Error("MetaMask not found. Install the MetaMask extension first.");
       const accounts = (await window.ethereum.request({ method: "eth_requestAccounts" })) as string[];
-      if (!accounts[0]) throw new Error("Tidak ada akun yang dipilih di MetaMask.");
+      if (!accounts[0]) throw new Error("No account selected in MetaMask.");
       const addr = getAddress(accounts[0]);
       setAccount(addr);
       await switchToGiwa();
       await refreshBalance(addr);
-      setNotice(`Terhubung: ${short(addr)} di GIWA Sepolia (testnet).`);
+      setNotice(`Connected: ${short(addr)} on GIWA Sepolia (testnet).`);
     });
 
   /** Send a prepared tx via the connected wallet, track it, wait for receipt. */
   const sendTx = async (label: string, tx: { to: Address; data: Hex; value?: bigint }) => {
-    if (!account || !walletClient) throw new Error("Connect wallet dulu.");
-    if (chainId !== GIWA_CHAIN_ID) throw new Error("Jaringan salah — pindah ke GIWA Sepolia dulu.");
+    if (!account || !walletClient) throw new Error("Connect your wallet first.");
+    if (chainId !== GIWA_CHAIN_ID) throw new Error("Wrong network — switch to GIWA Sepolia first.");
     const hash = await walletClient.sendTransaction({
       account,
       chain: giwaSepolia,
@@ -192,7 +192,7 @@ export default function App() {
     setTxs((prev) =>
       prev.map((t) => (t.hash === hash ? { ...t, status: receipt.status === "success" ? "confirmed" : "failed" } : t)),
     );
-    if (receipt.status !== "success") throw new Error(`${label} gagal di chain (reverted). Hash: ${hash}`);
+    if (receipt.status !== "success") throw new Error(`${label} failed on-chain (reverted). Hash: ${hash}`);
     void refreshBalance(account);
     return receipt;
   };
@@ -205,11 +205,11 @@ export default function App() {
 
   // ---- Step 1: register Config -------------------------------------------------
   const registerConfig = () =>
-    run("register-config", async () => {
-      if (!account) throw new Error("Connect wallet dulu.");
+    run("Registering Config", async () => {
+      if (!account) throw new Error("Connect your wallet first.");
       const plan = parseConfigDocument(buildConfigDocument(account));
       if (plan.registry.toLowerCase() !== launchContracts.configRegistry.toLowerCase()) {
-        throw new Error("Registry di dokumen Config tidak sama dengan deployment SDK.");
+        throw new Error("The registry in the Config document does not match the SDK deployment.");
       }
       const block = await verifyCore();
       // Simulate exactly what will be signed (eth_call from the operator).
@@ -218,7 +218,7 @@ export default function App() {
       const createdConfig = parseAmmoraV4ConfigCreatedReceipt(receipt, launchContracts.configRegistry);
       localStorage.setItem("upinpad.configId", createdConfig.configId.toString());
       setConfigIdInput(createdConfig.configId.toString());
-      setNotice(`Config #${createdConfig.configId} terdaftar. Hash: ${createdConfig.configHash.slice(0, 18)}…`);
+      setNotice(`Config #${createdConfig.configId} registered. Hash: ${createdConfig.configHash.slice(0, 18)}…`);
       await loadConfig(createdConfig.configId);
     });
 
@@ -230,26 +230,26 @@ export default function App() {
   };
 
   const loadConfigFromInput = () =>
-    run("load-config", async () => {
-      if (!/^\d+$/.test(configIdInput.trim())) throw new Error("Config ID harus angka.");
+    run("Loading Config", async () => {
+      if (!/^\d+$/.test(configIdInput.trim())) throw new Error("Config ID must be a number.");
       const snapshot = await loadConfig(BigInt(configIdInput.trim()));
       setNotice(
-        `Config #${snapshot.configId} dimuat — ${snapshot.enabled ? "enabled" : "DISABLED"}, owner ${short(snapshot.identity.owner)}.`,
+        `Config #${snapshot.configId} loaded — ${snapshot.enabled ? "enabled" : "DISABLED"}, owner ${short(snapshot.identity.owner)}.`,
       );
     });
 
   // ---- Step 2: create token ----------------------------------------------------
   const createToken = () =>
-    run("create-token", async () => {
-      if (!account) throw new Error("Connect wallet dulu.");
-      if (!/^\d+$/.test(configIdInput.trim())) throw new Error("Isi Config ID dulu (langkah 1).");
+    run("Creating token", async () => {
+      if (!account) throw new Error("Connect your wallet first.");
+      if (!/^\d+$/.test(configIdInput.trim())) throw new Error("Enter a Config ID first (step 1).");
       if (!tokenName.trim() || !tokenSymbol.trim() || !metadataURI.trim()) {
-        throw new Error("Nama, simbol, dan metadata URI wajib diisi.");
+        throw new Error("Name, symbol, and metadata URI are required.");
       }
       const configId = BigInt(configIdInput.trim());
       await verifyCore();
       const snapshot = await loadConfig(configId);
-      if (!snapshot.enabled) throw new Error(`Config #${configId} disabled, tidak bisa launch.`);
+      if (!snapshot.enabled) throw new Error(`Config #${configId} is disabled and cannot launch.`);
       const tx = buildCreateAmmoraV4Launch(
         {
           name: tokenName.trim(),
@@ -265,7 +265,7 @@ export default function App() {
       const receipt = await sendTx("Create token", { to: launchContracts.factory, data: tx.data, value: tx.value });
       const launch = parseAmmoraV4LaunchCreatedReceipt(receipt, launchContracts.factory);
       if (launch.configId !== configId || launch.configHash !== snapshot.configHash) {
-        throw new Error("Receipt launch tidak cocok dengan Config yang dipilih.");
+        throw new Error("The launch receipt does not match the selected Config.");
       }
       setCreated({ token: launch.token, curve: launch.curve });
       setCurveInput(launch.curve);
@@ -299,7 +299,7 @@ export default function App() {
       state.feePolicy.toLowerCase() !== launchContracts.feePolicy.toLowerCase() ||
       state.feePolicyVersion !== AMMORA_FEE_POLICY_VERSION
     ) {
-      throw new Error("Curve ini bukan dari factory/fee policy Ammora V4 yang terverifikasi.");
+      throw new Error("This curve is not from the verified Ammora V4 factory/fee policy.");
     }
     setCurveState(state);
     setQuote(null);
@@ -321,25 +321,25 @@ export default function App() {
   };
 
   const loadCurveFromInput = () =>
-    run("load-curve", async () => {
-      if (!isAddress(curveInput.trim())) throw new Error("Alamat curve tidak valid.");
+    run("Loading curve", async () => {
+      if (!isAddress(curveInput.trim())) throw new Error("Invalid curve address.");
       const state = await loadCurve(getAddress(curveInput.trim()));
-      setNotice(`Curve dimuat — status ${state.status === 1 ? "Active" : state.status}, config #${state.configId}.`);
+      setNotice(`Curve loaded — status ${state.status === 1 ? "Active" : state.status}, config #${state.configId}.`);
     });
 
   const amountInRaw = (): bigint => {
     const decimals = direction === "buy" ? 18 : baseDecimals;
     const raw = parseUnits(amount.trim() || "0", decimals);
-    if (raw <= 0n) throw new Error("Jumlah harus lebih dari 0.");
+    if (raw <= 0n) throw new Error("Amount must be greater than 0.");
     return raw;
   };
 
   const getQuote = () =>
-    run("quote", async () => {
-      if (!isAddress(curveInput.trim())) throw new Error("Isi alamat curve dulu.");
+    run("Fetching quote", async () => {
+      if (!isAddress(curveInput.trim())) throw new Error("Enter a curve address first.");
       const curve = getAddress(curveInput.trim());
       const state = curveState ?? (await loadCurve(curve));
-      if (state.status !== 1) throw new Error(`Curve status ${state.status} — tidak aktif untuk trading.`);
+      if (state.status !== 1) throw new Error(`Curve status ${state.status} — not active for trading.`);
       const block = await publicClient.getBlockNumber();
       const raw = amountInRaw();
       const q = await curveClient(curve).quoteExactInputAtBlock(raw, direction === "sell", block);
@@ -348,17 +348,17 @@ export default function App() {
       if (fill.kind !== "full") {
         setError(
           fill.kind === "graduation-boundary"
-            ? "Quote menyentuh batas graduation — kecilkan jumlah buy (threshold Config ini cuma 0.000001 WETH)."
-            : `Quote ${fill.kind} — kecilkan jumlah atau refresh.`,
+            ? "Quote hits the graduation boundary — reduce the buy amount (this Config threshold is only 0.000001 WETH)."
+            : `Quote ${fill.kind} — reduce the amount or refresh.`,
         );
       }
     });
 
   const wrapEth = () =>
-    run("wrap", async () => {
-      if (!account || !walletClient) throw new Error("Connect wallet dulu.");
+    run("Wrapping ETH", async () => {
+      if (!account || !walletClient) throw new Error("Connect your wallet first.");
       const raw = parseEther(amount.trim() || "0");
-      if (raw <= 0n) throw new Error("Jumlah wrap harus lebih dari 0.");
+      if (raw <= 0n) throw new Error("Wrap amount must be greater than 0.");
       const hash = await walletClient.writeContract({
         account,
         chain: giwaSepolia,
@@ -372,19 +372,19 @@ export default function App() {
       setTxs((prev) =>
         prev.map((t) => (t.hash === hash ? { ...t, status: receipt.status === "success" ? "confirmed" : "failed" } : t)),
       );
-      if (receipt.status !== "success") throw new Error("Wrap gagal.");
-      setNotice(`Wrap ${amount} test ETH → WETH selesai.`);
+      if (receipt.status !== "success") throw new Error("Wrap failed.");
+      setNotice(`Wrapped ${amount} test ETH → WETH.`);
       if (isAddress(curveInput.trim())) await loadCurve(getAddress(curveInput.trim()));
       void refreshBalance(account);
     });
 
   const executeTrade = () =>
-    run("trade", async () => {
-      if (!account || !walletClient) throw new Error("Connect wallet dulu.");
-      if (!isAddress(curveInput.trim())) throw new Error("Isi alamat curve dulu.");
+    run("Executing trade", async () => {
+      if (!account || !walletClient) throw new Error("Connect your wallet first.");
+      if (!isAddress(curveInput.trim())) throw new Error("Enter a curve address first.");
       const curve = getAddress(curveInput.trim());
       const state = curveState ?? (await loadCurve(curve));
-      if (state.status !== 1) throw new Error(`Curve status ${state.status} — tidak aktif.`);
+      if (state.status !== 1) throw new Error(`Curve status ${state.status} — not active.`);
       const raw = amountInRaw();
       const plan = await curveClient(curve).planSwapExactInput({
         includedAmountIn: raw,
@@ -395,7 +395,7 @@ export default function App() {
         deadline: BigInt(Math.floor(Date.now() / 1000) + 600),
       });
       const fill = classifyAmmoraV4ExactInputFill(plan.quote, direction === "sell");
-      if (fill.kind !== "full") throw new Error(`Quote ${fill.kind} — trade dibatalkan, kecilkan jumlah.`);
+      if (fill.kind !== "full") throw new Error(`Quote ${fill.kind} — trade cancelled, reduce the amount.`);
       // Exact approval only, and only if current allowance is insufficient.
       const req = plan.approvalRequirement;
       const allowance = await publicClient.readContract({
@@ -426,7 +426,7 @@ export default function App() {
               : t,
           ),
         );
-        if (approveReceipt.status !== "success") throw new Error("Approve gagal.");
+        if (approveReceipt.status !== "success") throw new Error("Approval failed.");
       }
       // Simulate the exact swap before asking for a signature.
       await publicClient.call({
@@ -444,7 +444,7 @@ export default function App() {
         minimumAmountOut: plan.quote.minimumAmountOut,
       });
       setNotice(
-        `${direction === "buy" ? "Buy" : "Sell"} sukses — keluar ${formatUnits(
+        `${direction === "buy" ? "Buy" : "Sell"} succeeded — received ${formatUnits(
           swap.amountOut,
           direction === "buy" ? baseDecimals : 18,
         )} ${direction === "buy" ? baseSymbol : "WETH"}.`,
@@ -467,7 +467,7 @@ export default function App() {
           </span>
           <span className="brand-name">Upin Pad</span>
         </a>
-        <nav className="nav" aria-label="Navigasi utama">
+        <nav className="nav" aria-label="Main navigation">
           <a className="nav-link active" href="#launch">
             Launch
           </a>
@@ -481,7 +481,7 @@ export default function App() {
         </span>
         <div className="topbar-spacer" />
         {!hasWallet ? (
-          <span className="wallet-note">MetaMask tidak terdeteksi</span>
+          <span className="wallet-note">MetaMask not detected</span>
         ) : !account ? (
           <button className="connect-btn" onClick={connect} disabled={!!busy}>
             Connect wallet
@@ -489,15 +489,15 @@ export default function App() {
         ) : (
           <div className="wallet-chip">
             <span className="wallet-balance">
-              {balance === null ? "Memuat saldo…" : `${formatEther(balance)} test ETH`}
+              {balance === null ? "Loading balance…" : `${formatEther(balance)} test ETH`}
             </span>
             <span className="wallet-address">
               <span className={`dot ${wrongNetwork ? "rose" : "lime"}`} aria-hidden="true" />
               {short(account)}
             </span>
             {wrongNetwork && (
-              <button className="connect-btn small" onClick={() => run("switch", switchToGiwa)} disabled={!!busy}>
-                Pindah ke GIWA Sepolia
+              <button className="connect-btn small" onClick={() => run("Switching network", switchToGiwa)} disabled={!!busy}>
+                Switch to GIWA Sepolia
               </button>
             )}
           </div>
@@ -511,11 +511,11 @@ export default function App() {
             <h1>
               Launch token.
               <br />
-              Trade di <span className="accent">bonding curve</span>.
+              Trade on the <span className="accent">bonding curve</span>.
             </h1>
             <p className="lede">
-              Launchpad testnet di GIWA Sepolia, dibangun dengan Ammora SDK 0.4.2. Register Config, launch
-              token, lalu buy/sell di curve — semua transaksi ditandatangani wallet kamu sendiri.
+              A testnet launchpad on GIWA Sepolia, built with the Ammora SDK 0.4.2. Register a Config,
+              launch a token, then buy and sell on the curve — every transaction is signed by your own wallet.
             </p>
             <div className="stats-strip">
               <div className="stat">
@@ -539,9 +539,9 @@ export default function App() {
           <div className="curve-card" aria-hidden="true">
             <div className="curve-card-head">
               <span>Bonding curve</span>
-              <span className="curve-card-note">harga naik seiring supply dibeli</span>
+              <span className="curve-card-note">price rises as supply is bought</span>
             </div>
-            <svg className="curve-svg" viewBox="0 0 320 180" role="img" aria-label="Ilustrasi bentuk bonding curve">
+            <svg className="curve-svg" viewBox="0 0 320 180" role="img" aria-label="Bonding curve shape illustration">
               <defs>
                 <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#a3e635" stopOpacity="0.28" />
@@ -566,7 +566,7 @@ export default function App() {
               <circle cx="312" cy="18" r="4" fill="#a3e635" />
             </svg>
             <div className="curve-axis">
-              <span>supply terjual</span>
+              <span>supply sold</span>
               <span>graduation</span>
             </div>
           </div>
@@ -575,23 +575,23 @@ export default function App() {
         <div className="banner warning">
           <span className="banner-tag">Testnet</span>
           <span>
-            <strong>Testnet saja</strong> — token di sini tidak bernilai. Jangan pakai wallet utama, dan jangan
-            pernah memasukkan seed phrase atau private key ke situs mana pun.
+            <strong>Testnet only</strong> — tokens here have no value. Do not use your main wallet, and never
+            enter a seed phrase or private key on any website.
           </span>
         </div>
 
         {!hasWallet && (
           <div className="banner">
             <span className="banner-tag">Wallet</span>
-            <span>MetaMask tidak terdeteksi. Install ekstensi MetaMask, lalu refresh halaman ini.</span>
+            <span>MetaMask not detected. Install the MetaMask extension, then refresh this page.</span>
           </div>
         )}
         {account && wrongNetwork && (
           <div className="banner error">
-            <span className="banner-tag">Jaringan</span>
+            <span className="banner-tag">Network</span>
             <span>
-              Wallet terhubung ke chain {chainId}. Pindah ke <strong>GIWA Sepolia (91342)</strong> untuk
-              melanjutkan.
+              Your wallet is connected to chain {chainId}. Switch to <strong>GIWA Sepolia (91342)</strong> to
+              continue.
             </span>
           </div>
         )}
@@ -599,11 +599,11 @@ export default function App() {
           <div className="banner">
             <span className="banner-tag">Faucet</span>
             <span>
-              Saldo test ETH 0 — klaim faucet gratis di{" "}
+              Test ETH balance is 0 — claim free faucet funds at{" "}
               <a href="https://faucet.giwa.io" target="_blank" rel="noreferrer">
                 faucet.giwa.io
               </a>{" "}
-              atau{" "}
+              or{" "}
               <a href="https://faucet.lambda256.io/giwa-sepolia" target="_blank" rel="noreferrer">
                 faucet.lambda256.io
               </a>
@@ -619,14 +619,14 @@ export default function App() {
         )}
         {notice && (
           <div className="banner success">
-            <span className="banner-tag">Berhasil</span>
+            <span className="banner-tag">Success</span>
             <span>{notice}</span>
           </div>
         )}
         {busy && (
           <div className="banner">
             <span className="spinner" aria-hidden="true" />
-            <span>{busy} — cek pop-up MetaMask atau tunggu konfirmasi chain.</span>
+            <span>{busy} — check the MetaMask pop-up or wait for on-chain confirmation.</span>
           </div>
         )}
 
@@ -637,12 +637,12 @@ export default function App() {
                 <span className="step">1</span>
                 <div>
                   <h2>Launch Config</h2>
-                  <p className="card-sub">Kebijakan launch on-chain: supply, curve, fee, graduation.</p>
+                  <p className="card-sub">On-chain launch policy: supply, curve, fees, graduation.</p>
                 </div>
               </div>
               <p className="card-text">
-                Upin Pad memakai ekonomi contoh resmi Ammora (test profile: creation fee 0, threshold
-                graduation 0.000001 WETH) dengan semua recipient = wallet kamu.
+                Upin Pad uses the official Ammora example economics (test profile: creation fee 0, graduation
+                threshold 0.000001 WETH) with every recipient set to your wallet.
               </p>
               <div className="data">
                 <div className="data-row">
@@ -663,21 +663,21 @@ export default function App() {
                 onClick={registerConfig}
                 disabled={!account || wrongNetwork || !!busy}
               >
-                Register Config saya
+                Register my Config
               </button>
               <div className="divider">
-                <span>atau muat yang sudah ada</span>
+                <span>or load an existing one</span>
               </div>
               <div className="row">
                 <input
-                  placeholder="Config ID (mis. 12)"
+                  placeholder="Config ID (e.g. 12)"
                   value={configIdInput}
                   onChange={(e) => setConfigIdInput(e.target.value)}
                   inputMode="numeric"
                   aria-label="Config ID"
                 />
                 <button onClick={loadConfigFromInput} disabled={!!busy}>
-                  Muat Config
+                  Load Config
                 </button>
               </div>
               {config && (
@@ -717,7 +717,7 @@ export default function App() {
                 <span className="step">2</span>
                 <div>
                   <h2>Create token</h2>
-                  <p className="card-sub">Dibuat lewat Launch Factory memakai Config ID dari langkah 1.</p>
+                  <p className="card-sub">Created through the Launch Factory using the Config ID from step 1.</p>
                 </div>
               </div>
 
@@ -727,7 +727,7 @@ export default function App() {
                 </span>
                 <div className="token-preview-meta">
                   <div className="token-preview-name">
-                    <span className="token-name-text">{tokenName.trim() || "Nama token"}</span>
+                    <span className="token-name-text">{tokenName.trim() || "Token name"}</span>
                     <span className="token-preview-symbol">${(tokenSymbol.trim() || "SYMBOL").toUpperCase()}</span>
                   </div>
                   <div className="token-preview-uri">{metadataURI.trim() || "metadata URI"}</div>
@@ -737,11 +737,11 @@ export default function App() {
 
               <div className="field-grid">
                 <label className="field">
-                  <span className="field-label">Nama token</span>
+                  <span className="field-label">Token name</span>
                   <input value={tokenName} onChange={(e) => setTokenName(e.target.value)} maxLength={64} />
                 </label>
                 <label className="field">
-                  <span className="field-label">Simbol</span>
+                  <span className="field-label">Symbol</span>
                   <input
                     value={tokenSymbol}
                     onChange={(e) => setTokenSymbol(e.target.value)}
@@ -782,13 +782,13 @@ export default function App() {
             <section className="card">
               <div className="card-head">
                 <div>
-                  <h2>Transaksi</h2>
-                  <p className="card-sub">Aktivitas sesi ini, dengan link ke explorer.</p>
+                  <h2>Transactions</h2>
+                  <p className="card-sub">Activity from this session, with explorer links.</p>
                 </div>
                 <span className="card-head-note">{txs.length} tx</span>
               </div>
               {txs.length === 0 ? (
-                <p className="empty">Belum ada transaksi sesi ini.</p>
+                <p className="empty">No transactions yet this session.</p>
               ) : (
                 <div className="tx-list">
                   {txs.map((t) => (
@@ -814,7 +814,7 @@ export default function App() {
                 <span className="step">3</span>
                 <div>
                   <h2>Trade</h2>
-                  <p className="card-sub">Buy/sell di bonding curve.</p>
+                  <p className="card-sub">Buy and sell on the bonding curve.</p>
                 </div>
                 {curveState && (
                   <span className={`pill ${curveState.status === 1 ? "confirmed" : "pending"}`}>
@@ -826,14 +826,14 @@ export default function App() {
 
               <div className="row">
                 <input
-                  placeholder="Alamat curve 0x…"
+                  placeholder="Curve address 0x…"
                   value={curveInput}
                   onChange={(e) => setCurveInput(e.target.value)}
                   className="mono"
-                  aria-label="Alamat curve"
+                  aria-label="Curve address"
                 />
                 <button onClick={loadCurveFromInput} disabled={!!busy}>
-                  Muat
+                  Load
                 </button>
               </div>
 
@@ -863,11 +863,11 @@ export default function App() {
                       <span className="trade-stat-value">{formatEther(curveState.quoteReserve)} WETH</span>
                     </div>
                     <div className="trade-stat">
-                      <span className="stat-label">Fee saat ini</span>
+                      <span className="stat-label">Current fee</span>
                       <span className="trade-stat-value">{curveState.currentFeeBps} bps</span>
                     </div>
                     <div className="trade-stat">
-                      <span className="stat-label">Saldo kamu</span>
+                      <span className="stat-label">Your balance</span>
                       <span className="trade-stat-value">
                         {account
                           ? `${wethBalance === null ? "…" : formatEther(wethBalance)} WETH · ${
@@ -880,13 +880,13 @@ export default function App() {
                   {config && config.config.migrationQuoteThreshold > 0n && (
                     <div className="graduation">
                       <div className="graduation-head">
-                        <span>Progress graduation</span>
+                        <span>Graduation progress</span>
                         <span className="mono">
                           {formatEther(curveState.quoteReserve)} /{" "}
                           {formatEther(config.config.migrationQuoteThreshold)} WETH
                         </span>
                       </div>
-                      <div className="progress" role="progressbar" aria-label="Progress graduation">
+                      <div className="progress" role="progressbar" aria-label="Graduation progress">
                         <span
                           style={{
                             width: `${Math.min(
@@ -901,12 +901,12 @@ export default function App() {
                 </>
               ) : (
                 <p className="empty">
-                  Muat alamat curve untuk melihat reserve, fee, dan saldo. Curve terisi otomatis setelah launch
-                  token.
+                  Load a curve address to see reserves, fees, and balances. The curve fills in automatically
+                  after you launch a token.
                 </p>
               )}
 
-              <div className="segmented" role="group" aria-label="Arah trade">
+              <div className="segmented" role="group" aria-label="Trade direction">
                 <button
                   className={direction === "buy" ? "active buy" : ""}
                   onClick={() => setDirection("buy")}
@@ -924,13 +924,13 @@ export default function App() {
               </div>
 
               <label className="amount-box">
-                <span className="field-label">Jumlah</span>
+                <span className="field-label">Amount</span>
                 <span className="amount-row">
                   <input
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     inputMode="decimal"
-                    aria-label={`Jumlah ${direction === "buy" ? "WETH" : baseSymbol}`}
+                    aria-label={`Amount in ${direction === "buy" ? "WETH" : baseSymbol}`}
                   />
                   <span className="amount-suffix">{direction === "buy" ? "WETH" : baseSymbol}</span>
                 </span>
@@ -940,9 +940,9 @@ export default function App() {
               </label>
 
               <p className="hint">
-                Threshold graduation Config test ini cuma 0.000001 WETH — buy test yang aman: 0.0000005 WETH.
-                Buy memakai WETH: wrap dulu kalau saldo WETH kurang. Approval selalu exact amount, tidak pernah
-                unlimited.
+                This test Config has a graduation threshold of only 0.000001 WETH — a safe test buy is
+                0.0000005 WETH. Buys use WETH: wrap first if your WETH balance is short. Approvals are always
+                for the exact amount, never unlimited.
               </p>
 
               {quote && (
@@ -991,9 +991,9 @@ export default function App() {
         <span>
           @ammora-protocol/sdk@0.4.2 ·{" "}
           <a href="https://docs.ammora.org/guides/launchpad" target="_blank" rel="noreferrer">
-            panduan resmi
+            official guide
           </a>{" "}
-          · testnet, tanpa nilai ekonomi
+          · testnet, no economic value
         </span>
       </footer>
     </div>
